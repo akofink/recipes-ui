@@ -2,6 +2,9 @@ import { runInThisContext } from "node:vm";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
+// Transform the lazy route modules before starting the timed interactions.
+import "./App";
+import "./layouts/recipe";
 import routes from "./routes";
 import { RecipeData } from "./types";
 
@@ -29,13 +32,12 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
-// A cold CI worker also has to transform the lazy route chunks.
-const routeWait = { timeout: 4000 };
-
 const renderList = async () => {
   const router = createMemoryRouter(routes, { initialEntries: ["/"] });
-  render(<RouterProvider router={router} />);
-  await screen.findByRole("link", { name: "Soup" }, routeWait);
+  await act(async () => {
+    render(<RouterProvider router={router} />);
+  });
+  await screen.findByRole("link", { name: "Soup" });
   return router;
 };
 
@@ -47,7 +49,7 @@ test.each(["recipe", "page"])(
     scrollTo.mockClear();
     if (target === "recipe") {
       await userEvent.click(screen.getByRole("link", { name: "Soup" }));
-      await screen.findByRole("heading", { name: "Soup" }, routeWait);
+      await screen.findByRole("heading", { name: "Soup" });
     } else {
       await userEvent.click(screen.getByRole("button", { name: "Next" }));
       expect(
@@ -74,7 +76,7 @@ test("Back leaves the recipe after closing an opened photo", async () => {
   const router = await renderList();
   await userEvent.click(screen.getByRole("link", { name: "Soup" }));
   await userEvent.click(
-    await screen.findByRole("button", { name: "Soup bowl.jpg" }, routeWait),
+    await screen.findByRole("button", { name: "Soup bowl.jpg" }),
   );
   expect(await screen.findByRole("dialog")).toBeVisible();
   await userEvent.keyboard("{Escape}");
