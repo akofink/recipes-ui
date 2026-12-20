@@ -43,8 +43,8 @@ export async function getUpstreamShas(): Promise<{
   imagesSha: string | null;
   offlineDone: boolean;
 }> {
-  let recipesSha: string | null = null;
-  let imagesSha: string | null = null;
+  let recipesSha: string | null;
+  let imagesSha: string | null;
   try {
     [recipesSha, imagesSha] = await Promise.all([
       latestCommitShaForPath("recipes"),
@@ -55,6 +55,7 @@ export async function getUpstreamShas(): Promise<{
       const msg = e instanceof Error ? e.message : String(e);
       throw new Error(
         `[generate-static-data] Unable to query upstream SHAs in CI: ${msg}`,
+        { cause: e },
       );
     }
     console.warn(
@@ -376,7 +377,9 @@ export async function run(): Promise<void> {
         rebuildError instanceof Error
           ? rebuildError.message
           : String(rebuildError);
-      throw new Error(`[generate-static-data] Full rebuild failed: ${msg}`);
+      throw new Error(`[generate-static-data] Full rebuild failed: ${msg}`, {
+        cause: rebuildError,
+      });
     }
   }
 }
