@@ -58,6 +58,24 @@ test("replaces static output so deleted and renamed recipes do not remain", asyn
   ]);
 });
 
+test("static pages do not render controls that require JavaScript", async () => {
+  await writeStatic([
+    { ...recipe("Soup"), imageName: "bowl.jpg", imageNames: ["bowl.jpg"] },
+  ]);
+  const index = await fs.promises.readFile(
+    path.join(mockStaticDir, "index.html"),
+    "utf8",
+  );
+  const detail = await fs.promises.readFile(
+    path.join(mockStaticDir, "Soup", "index.html"),
+    "utf8",
+  );
+  expect(index).not.toContain('type="search"');
+  expect(index).not.toContain("<button");
+  expect(detail).not.toContain("<button");
+  expect(detail).toMatch(/<a [^>]+href="[^"]+\/bowl\.jpg"/);
+});
+
 test("keeps existing output when rendering fails", async () => {
   jest.spyOn(console, "error").mockImplementation(() => undefined);
   await writeStatic([recipe("existing")]);
