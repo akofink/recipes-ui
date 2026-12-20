@@ -159,7 +159,13 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
         Edit
       </a>
 
-      <Modal show={!!activeImage} onHide={handleClose} centered size="lg">
+      <Modal
+        show={!!activeImage}
+        onHide={handleClose}
+        aria-label={`${name} photo`}
+        centered
+        size="lg"
+      >
         <Modal.Body style={{ padding: 0, background: "#000" }}>
           {activeImage && (
             <button

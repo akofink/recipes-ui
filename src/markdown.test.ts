@@ -1,4 +1,22 @@
-import { sanitizeRecipeHtml } from "../scripts/lib/markdown";
+import {
+  sanitizeRecipeHtml,
+  withHtmlFromMarkdown,
+} from "../scripts/lib/markdown";
+
+test("normalizes cached ingredient and direction headings under the recipe title", async () => {
+  const original = {
+    name: "Soup",
+    filename: "Soup.md",
+    imageName: null,
+    imageNames: [],
+    html: "<h4>Ingredients</h4><h6>Stock</h6><h4>Directions</h4>",
+  };
+  const normalized = await withHtmlFromMarkdown([original]);
+  expect(normalized[0].html).toBe(
+    "<h2>Ingredients</h2><h3>Stock</h3><h2>Directions</h2>",
+  );
+  expect(await withHtmlFromMarkdown(normalized)).toEqual(normalized);
+});
 
 describe("sanitizeRecipeHtml", () => {
   test("keeps benign formatting and image markup", () => {

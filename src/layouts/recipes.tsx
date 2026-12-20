@@ -30,6 +30,7 @@ export const Recipes: FC<RecipesProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const pagerRef = useRef<HTMLElement>(null);
 
   // Load recipes on mount. When initialRecipes is provided it is already
   // seeded into state with loading=false, so nothing needs loading here
@@ -127,6 +128,15 @@ export const Recipes: FC<RecipesProps> = ({
     setSearchParams(next, { replace: editingQuery && query !== "" });
   };
 
+  const goToBoundary = (destination: number) => {
+    // The boundary controls become disabled. Move focus to the numbered
+    // destination before the browser can drop it back to the body.
+    pagerRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-page="${destination}"]`)
+      ?.focus({ preventScroll: true });
+    updateParams({ page: destination });
+  };
+
   const pageSizes = [10, 20, 50];
 
   const pages = useMemo(() => {
@@ -168,6 +178,7 @@ export const Recipes: FC<RecipesProps> = ({
   return (
     <Navigation>
       <Container>
+        <h1>Recipes</h1>
         <div className="mb-3">
           <Row className="g-2 align-items-end">
             <Form.Group className="col-12 col-md-6 col-lg-5 mx-auto mx-md-0">
@@ -237,13 +248,14 @@ export const Recipes: FC<RecipesProps> = ({
         )}
         {totalPages > 1 && (
           <nav
+            ref={pagerRef}
             aria-label="Recipe pages"
             className="d-flex flex-wrap justify-content-center gap-2 mt-3 small"
           >
             <button
               type="button"
               className="btn btn-link btn-sm p-0 text-decoration-none text-muted"
-              onClick={() => updateParams({ page: 1 })}
+              onClick={() => goToBoundary(1)}
               disabled={page === 1}
             >
               First
@@ -251,7 +263,9 @@ export const Recipes: FC<RecipesProps> = ({
             <button
               type="button"
               className="btn btn-link btn-sm p-0 text-decoration-none text-muted"
-              onClick={() => updateParams({ page: page - 1 })}
+              onClick={() =>
+                page === 2 ? goToBoundary(1) : updateParams({ page: page - 1 })
+              }
               disabled={page === 1}
             >
               Prev
@@ -267,6 +281,7 @@ export const Recipes: FC<RecipesProps> = ({
                   {needsEllipsis && <span className="text-muted">…</span>}
                   <button
                     type="button"
+                    data-page={pageNumber}
                     aria-current={pageNumber === page ? "page" : undefined}
                     className={`btn btn-link btn-sm p-0 text-decoration-none ${
                       pageNumber === page
@@ -283,7 +298,11 @@ export const Recipes: FC<RecipesProps> = ({
             <button
               type="button"
               className="btn btn-link btn-sm p-0 text-decoration-none text-muted"
-              onClick={() => updateParams({ page: page + 1 })}
+              onClick={() =>
+                page === totalPages - 1
+                  ? goToBoundary(totalPages)
+                  : updateParams({ page: page + 1 })
+              }
               disabled={page === totalPages}
             >
               Next
@@ -291,7 +310,7 @@ export const Recipes: FC<RecipesProps> = ({
             <button
               type="button"
               className="btn btn-link btn-sm p-0 text-decoration-none text-muted"
-              onClick={() => updateParams({ page: totalPages })}
+              onClick={() => goToBoundary(totalPages)}
               disabled={page === totalPages}
             >
               Last
