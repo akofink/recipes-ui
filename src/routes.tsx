@@ -1,4 +1,5 @@
 import { lazy, ReactElement, Suspense } from "react";
+import { Outlet, ScrollRestoration } from "react-router";
 import { findRecipe } from "./services/recipes";
 
 const App = lazy(() => import("./App"));
@@ -33,6 +34,12 @@ const recipeLoader = async ({
 
 export default [
   {
+    element: (
+      <>
+        <Outlet />
+        <ScrollRestoration />
+      </>
+    ),
     errorElement: suspense(<NotFound />),
     children: [
       {

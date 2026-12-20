@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 // Markdown pre-rendered in build step; use 'html' for rendering
-import { useParams, useSearchParams } from "react-router";
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router";
 import Navigation from "./navigation";
 import { Row, Col, Modal, Spinner, Alert } from "react-bootstrap";
 import { RECIPESMD_RAW } from "../constants";
@@ -68,17 +73,26 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
   const html = recipe?.html || "";
   const imageNames: string[] = (recipe?.imageNames || []) as string[];
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const requestedImage = searchParams.get("img");
   const activeImage = imageNames.find((img) => img === requestedImage);
   const handleOpen = (img: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("img", img);
-    setSearchParams(next, { replace: false });
+    setSearchParams(next, {
+      state: { openedPhoto: true },
+      preventScrollReset: true,
+    });
   };
   const handleClose = () => {
+    if (location.state?.openedPhoto) {
+      void navigate(-1);
+      return;
+    }
     const next = new URLSearchParams(searchParams);
     next.delete("img");
-    setSearchParams(next, { replace: false });
+    setSearchParams(next, { replace: true, preventScrollReset: true });
   };
 
   if (loading) {
