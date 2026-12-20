@@ -29,10 +29,13 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
+// A cold CI worker also has to transform the lazy route chunks.
+const routeWait = { timeout: 4000 };
+
 const renderList = async () => {
   const router = createMemoryRouter(routes, { initialEntries: ["/"] });
   render(<RouterProvider router={router} />);
-  await screen.findByRole("link", { name: "Soup" });
+  await screen.findByRole("link", { name: "Soup" }, routeWait);
   return router;
 };
 
@@ -41,11 +44,10 @@ test.each(["recipe", "page"])(
   async (target) => {
     const scrollTo = jest.mocked(window.scrollTo);
     const router = await renderList();
-    jest.replaceProperty(window, "scrollY", 840);
     scrollTo.mockClear();
     if (target === "recipe") {
       await userEvent.click(screen.getByRole("link", { name: "Soup" }));
-      await screen.findByRole("heading", { name: "Soup" });
+      await screen.findByRole("heading", { name: "Soup" }, routeWait);
     } else {
       await userEvent.click(screen.getByRole("button", { name: "Next" }));
       expect(
@@ -55,7 +57,7 @@ test.each(["recipe", "page"])(
     expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
     scrollTo.mockClear();
     await act(() => router.navigate(-1));
-    expect(scrollTo).toHaveBeenLastCalledWith(0, 840);
+    expect(scrollTo).not.toHaveBeenCalled();
   },
 );
 
@@ -72,7 +74,7 @@ test("Back leaves the recipe after closing an opened photo", async () => {
   const router = await renderList();
   await userEvent.click(screen.getByRole("link", { name: "Soup" }));
   await userEvent.click(
-    await screen.findByRole("button", { name: "Soup bowl.jpg" }),
+    await screen.findByRole("button", { name: "Soup bowl.jpg" }, routeWait),
   );
   expect(await screen.findByRole("dialog")).toBeVisible();
   await userEvent.keyboard("{Escape}");

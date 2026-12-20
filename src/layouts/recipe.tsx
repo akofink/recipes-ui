@@ -82,7 +82,6 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
     next.set("img", img);
     setSearchParams(next, {
       state: { openedPhoto: true },
-      preventScrollReset: true,
     });
   };
   const handleClose = () => {
@@ -92,7 +91,7 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
     }
     const next = new URLSearchParams(searchParams);
     next.delete("img");
-    setSearchParams(next, { replace: true, preventScrollReset: true });
+    setSearchParams(next, { replace: true });
   };
 
   if (loading) {
