@@ -123,7 +123,11 @@ export const Recipes: FC<RecipesProps> = ({
         next.delete("page");
       }
     }
-    setSearchParams(next);
+    const editingQuery = updates.q !== undefined;
+    setSearchParams(next, {
+      replace: editingQuery && query !== "",
+      preventScrollReset: editingQuery,
+    });
   };
 
   const pageSizes = [10, 20, 50];
