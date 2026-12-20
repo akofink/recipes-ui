@@ -183,11 +183,16 @@ export const Recipes: FC<RecipesProps> = ({
               />
             </Form.Group>
             <Form.Group className="col-12 col-md-4 text-md-end">
-              <div className="d-inline-flex gap-2 flex-wrap align-items-center">
+              <div
+                role="group"
+                aria-label="Recipes per page"
+                className="d-inline-flex gap-2 flex-wrap align-items-center"
+              >
                 {pageSizes.map((size) => (
                   <button
                     key={size}
                     type="button"
+                    aria-pressed={pageSize === size}
                     className={`btn btn-link btn-sm p-0 text-decoration-none ${
                       pageSize === size ? "text-body fw-semibold" : "text-muted"
                     }`}
@@ -230,7 +235,10 @@ export const Recipes: FC<RecipesProps> = ({
           </Row>
         )}
         {totalPages > 1 && (
-          <div className="d-flex flex-wrap justify-content-center gap-2 mt-3 small">
+          <nav
+            aria-label="Recipe pages"
+            className="d-flex flex-wrap justify-content-center gap-2 mt-3 small"
+          >
             <button
               type="button"
               className="btn btn-link btn-sm p-0 text-decoration-none text-muted"
@@ -258,6 +266,7 @@ export const Recipes: FC<RecipesProps> = ({
                   {needsEllipsis && <span className="text-muted">…</span>}
                   <button
                     type="button"
+                    aria-current={pageNumber === page ? "page" : undefined}
                     className={`btn btn-link btn-sm p-0 text-decoration-none ${
                       pageNumber === page
                         ? "text-body fw-semibold"
@@ -286,7 +295,7 @@ export const Recipes: FC<RecipesProps> = ({
             >
               Last
             </button>
-          </div>
+          </nav>
         )}
       </Container>
     </Navigation>
