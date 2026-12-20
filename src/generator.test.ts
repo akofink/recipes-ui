@@ -1,7 +1,9 @@
-import { diffChanges, fullGeneration } from "../scripts/lib/generate";
+import { diffChanges, fullGeneration, run } from "../scripts/lib/generate";
+import { writeRecipes, writeMeta } from "../scripts/lib/io";
 import {
   compareCommits,
   fetchMarkdown,
+  latestCommitShaForPath,
   listImagesFor,
   listRecipes,
 } from "../scripts/lib/github";
@@ -14,6 +16,14 @@ jest.mock("../scripts/lib/github", () => ({
   listImagesFor: jest.fn(),
   listRecipes: jest.fn(),
 }));
+jest.mock("../scripts/lib/io", () => ({
+  fileExists: jest.fn(() => false),
+  readLocalMeta: jest.fn(() => null),
+  readLocalRecipes: jest.fn(() => null),
+  writeRecipes: jest.fn(),
+  writeMeta: jest.fn(),
+}));
+jest.mock("../scripts/lib/ssr", () => ({ writeStatic: jest.fn() }));
 jest.mock("../scripts/lib/markdown", () => ({
   markdownToHtml: jest.fn(async (markdown: string) => `<h1>${markdown}</h1>`),
   withHtmlFromMarkdown: jest.fn(),
@@ -46,6 +56,29 @@ test("rejects compare responses at GitHub's file truncation limit", async () => 
   await expect(diffChanges("old", "old", "new", "new")).rejects.toThrow(
     "complete file list",
   );
+});
+
+test("a failed photo listing cannot publish incomplete recipes or mark them current", async () => {
+  jest.mocked(latestCommitShaForPath).mockResolvedValue("new");
+  mockedCompareCommits.mockResolvedValue({
+    files: [{ filename: "recipes/Miso Soup.md", status: "added" }],
+  });
+  mockedListRecipes.mockResolvedValue([
+    { filename: "Miso Soup.md", name: "Miso Soup" },
+  ]);
+  mockedFetchMarkdown.mockResolvedValue("# Miso Soup");
+  mockedListImagesFor.mockRejectedValue(new Error("Rate limited (HTTP 403)"));
+
+  await expect(run()).rejects.toThrow("Rate limited (HTTP 403)");
+  expect(writeRecipes).not.toHaveBeenCalled();
+  expect(writeMeta).not.toHaveBeenCalled();
+
+  mockedListImagesFor.mockResolvedValue(["miso.jpg"]);
+  await run();
+  expect(writeRecipes).toHaveBeenCalledWith([
+    expect.objectContaining({ imageNames: ["miso.jpg"] }),
+  ]);
+  expect(writeMeta).toHaveBeenCalledTimes(1);
 });
 
 test("full generation uses only recipes in the upstream directory", async () => {
