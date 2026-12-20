@@ -1,9 +1,21 @@
 import { cpSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type ViteDevServer } from "vite";
+import { serveGeneratedStatic } from "./scripts/lib/dev-static.cjs";
 
 const root = import.meta.dirname;
+
+function serveGeneratedFiles() {
+  return {
+    name: "serve-generated-files",
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use(
+        serveGeneratedStatic(resolve(root, "src/generated")),
+      );
+    },
+  };
+}
 
 function copyGeneratedFiles() {
   return {
@@ -31,7 +43,7 @@ function copyGeneratedFiles() {
 
 export default defineConfig({
   base: "/",
-  plugins: [react(), copyGeneratedFiles()],
+  plugins: [react(), serveGeneratedFiles(), copyGeneratedFiles()],
   server: {
     allowedHosts: true,
     host: process.env.HOST || "0.0.0.0",

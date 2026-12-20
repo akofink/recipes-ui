@@ -142,7 +142,8 @@
       "json",
       "web.jsx",
       "jsx",
-      "node"
+      "node",
+      "cjs"
     ],
     "watchPlugins": [
       "jest-watch-typeahead/filename",
