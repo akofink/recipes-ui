@@ -13,9 +13,9 @@ const soup: RecipeData = {
   imageNames: ["bowl.jpg"],
 };
 
-const renderRecipe = () =>
+const renderRecipe = (url = "/Soup") =>
   render(
-    <MemoryRouter initialEntries={["/Soup"]}>
+    <MemoryRouter initialEntries={[url]}>
       <Routes>
         <Route
           path="/:fileBasename"
@@ -24,6 +24,17 @@ const renderRecipe = () =>
       </Routes>
     </MemoryRouter>,
   );
+
+test("a photo not listed for the recipe is ignored", () => {
+  renderRecipe("/Soup?img=nope.jpg");
+  expect(screen.getByRole("heading", { name: "Soup" })).toBeVisible();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+test("a listed photo can be opened by a direct link", () => {
+  renderRecipe("/Soup?img=bowl.jpg");
+  expect(screen.getByRole("dialog")).toBeVisible();
+});
 
 const dialogGone = () =>
   waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

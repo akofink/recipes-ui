@@ -68,7 +68,8 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
   const html = recipe?.html || "";
   const imageNames: string[] = (recipe?.imageNames || []) as string[];
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeImage = searchParams.get("img");
+  const requestedImage = searchParams.get("img");
+  const activeImage = imageNames.find((img) => img === requestedImage);
   const handleOpen = (img: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("img", img);
