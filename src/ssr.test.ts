@@ -8,7 +8,7 @@ jest.mock("../scripts/lib/io", () => ({
   STATIC_DIR: `${process.env.TMPDIR || "/tmp"}/recipes-ui-ssr-${process.pid}`,
 }));
 
-import { writeStatic } from "../scripts/lib/ssr";
+import { rewriteLocalLinksToStatic, writeStatic } from "../scripts/lib/ssr";
 
 const mockStaticDir = `${process.env.TMPDIR || "/tmp"}/recipes-ui-ssr-${process.pid}`;
 
@@ -86,4 +86,26 @@ test("keeps existing output when rendering fails", async () => {
   await expect(
     fs.promises.access(path.join(mockStaticDir, "existing", "index.html")),
   ).resolves.toBeUndefined();
+});
+
+test("static pages do not preload or mis-rewrite the favicon", async () => {
+  await writeStatic([recipe("Soup")]);
+  for (const page of ["index.html", path.join("Soup", "index.html")]) {
+    const html = await fs.promises.readFile(
+      path.join(mockStaticDir, page),
+      "utf8",
+    );
+    expect(html).not.toContain("/static/favicon");
+    expect(html).not.toMatch(/<link\b[^>]*favicon/);
+  }
+});
+
+test("rewrites only anchor links to static page paths", () => {
+  expect(
+    rewriteLocalLinksToStatic(
+      '<a class="x" href="/Soup">s</a><link rel="preload" href="/logo.svg"/><area href="/map.png"/>',
+    ),
+  ).toBe(
+    '<a class="x" href="/static/Soup/">s</a><link rel="preload" href="/logo.svg"/><area href="/map.png"/>',
+  );
 });

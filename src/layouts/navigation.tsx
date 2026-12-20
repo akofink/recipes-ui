@@ -70,6 +70,8 @@ export const Navigation: FC<NavigationProps> = ({
             <img
               src={"/favicon.svg"}
               alt="logo"
+              // Keeps React from emitting a preload for this tiny icon.
+              fetchPriority="low"
               width={24}
               height={24}
               style={{ marginRight: 10, verticalAlign: "middle" }}
