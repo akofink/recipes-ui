@@ -1,5 +1,14 @@
 import { lazy, ReactElement, Suspense, useLayoutEffect, useRef } from "react";
-import { Outlet, useLocation, useNavigationType } from "react-router";
+import {
+  Outlet,
+  isRouteErrorResponse,
+  useLocation,
+  useNavigationType,
+  useRevalidator,
+  useRouteError,
+} from "react-router";
+import { Alert } from "react-bootstrap";
+import Navigation from "./layouts/navigation";
 import { findRecipe } from "./services/recipes";
 
 const App = lazy(() => import("./App"));
@@ -20,16 +29,33 @@ const recipeLoader = async ({
   const name = (params.fileBasename || "").replace(/\/$/, "");
   const filename = `${name}.md`;
 
-  try {
-    const recipe = await findRecipe(filename);
-    if (!recipe) {
-      throw new Response("Not Found", { status: 404 });
-    }
-    return null;
-  } catch (error) {
-    console.error("Error loading recipe:", error);
+  const recipe = await findRecipe(filename);
+  if (!recipe) {
     throw new Response("Not Found", { status: 404 });
   }
+  return null;
+};
+
+const RouteError = () => {
+  const error = useRouteError();
+  const { revalidate, state } = useRevalidator();
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    return suspense(<NotFound />);
+  }
+  return (
+    <Navigation>
+      <Alert variant="danger" className="my-3">
+        <p>Failed to load recipes.</p>
+        <button
+          type="button"
+          disabled={state === "loading"}
+          onClick={() => void revalidate()}
+        >
+          Retry
+        </button>
+      </Alert>
+    </Navigation>
+  );
 };
 
 const RouteLayout = () => {
@@ -59,7 +85,7 @@ const RouteLayout = () => {
 export default [
   {
     element: <RouteLayout />,
-    errorElement: suspense(<NotFound />),
+    errorElement: <RouteError />,
     children: [
       {
         index: true,
