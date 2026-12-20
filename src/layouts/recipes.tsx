@@ -124,10 +124,7 @@ export const Recipes: FC<RecipesProps> = ({
       }
     }
     const editingQuery = updates.q !== undefined;
-    setSearchParams(next, {
-      replace: editingQuery && query !== "",
-      preventScrollReset: editingQuery,
-    });
+    setSearchParams(next, { replace: editingQuery && query !== "" });
   };
 
   const pageSizes = [10, 20, 50];
