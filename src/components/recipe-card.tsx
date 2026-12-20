@@ -1,7 +1,7 @@
-import { FC, useMemo, useState, useEffect } from "react";
+import { FC, useState, useEffect } from "react";
 import { Link } from "react-router";
 import { Card, Col } from "react-bootstrap";
-import { RECIPESMD_RAW } from "../constants";
+import { thumbnail } from "../photos";
 import { GithubFile, RecipeData } from "../types";
 import { findRecipeByName } from "../services/recipes";
 
@@ -35,12 +35,17 @@ export const RecipeCard: FC<RecipeCardProps> = ({ name, recipe }) => {
     };
   }, [name, recipe]);
 
-  const imageName = (recipe ?? loadedRecipe)?.imageName ?? null;
-  const imageSrc = useMemo(
-    () =>
-      imageName ? `${RECIPESMD_RAW}/images/${name}/${imageName}` : "/empty.svg",
-    [imageName, name],
-  );
+  const data = recipe ?? loadedRecipe;
+  const imageName = data?.imageName ?? null;
+  // Columns per row follow the list grid: 2, 3, 4, then 5.
+  const image = imageName
+    ? thumbnail(
+        name ?? "",
+        imageName,
+        data?.photos?.[imageName],
+        "(min-width: 992px) 20vw, (min-width: 768px) 25vw, (min-width: 576px) 33vw, 50vw",
+      )
+    : { src: "/empty.svg" };
 
   return (
     <Col>
@@ -48,10 +53,10 @@ export const RecipeCard: FC<RecipeCardProps> = ({ name, recipe }) => {
         <Link to={`/${name}`} className="clean-link overflow-hidden">
           <Card.Img
             className={"recipe-card-img"}
-            src={imageSrc}
             variant="top"
             alt=""
             loading="lazy"
+            {...image}
           />
           <Card.Body>
             <Card.Title className="recipe-card-title" as="h2" title={name}>

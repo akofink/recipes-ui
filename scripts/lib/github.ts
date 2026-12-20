@@ -4,10 +4,13 @@ import {
   COMMITS_BASE,
   COMPARE_BASE,
   CONTENTS_BASE,
+  GH_API,
+  OWNER,
   RAW_BASE,
+  REPO,
   MAX_WAIT_MS,
 } from "./config";
-import type { GhCommit, GhCompare, GhContentItem } from "./types";
+import type { GhCommit, GhCompare, GhContentItem, GhTree } from "./types";
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -156,4 +159,33 @@ export async function listImagesFor(name: string): Promise<string[]> {
 export async function fetchMarkdown(filename: string): Promise<string> {
   const url = `${RAW_BASE}/recipes/${encodeURIComponent(filename)}`;
   return fetchText(url);
+}
+
+/** Git blob SHAs of every file under images/ at the given commit. */
+export async function listImageBlobs(
+  ref: string,
+): Promise<Map<string, string>> {
+  const url = `${GH_API}/repos/${OWNER}/${REPO}/git/trees/${encodeURIComponent(ref)}?recursive=1`;
+  const tree = await fetchJson<GhTree>(url);
+  if (!tree || !Array.isArray(tree.tree) || tree.truncated) {
+    throw new Error("Unable to list every upstream photo.");
+  }
+  return new Map(
+    tree.tree
+      .filter((it) => it.type === "blob" && it.path.startsWith("images/"))
+      .map((it) => [it.path, it.sha]),
+  );
+}
+
+export async function fetchImage(
+  ref: string,
+  repoPath: string,
+): Promise<Buffer> {
+  const encoded = repoPath.split("/").map(encodeURIComponent).join("/");
+  const url = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${encodeURIComponent(ref)}/${encoded}`;
+  const res = await robustFetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`);
+  }
+  return Buffer.from(await res.arrayBuffer());
 }

@@ -92,6 +92,7 @@
     "marked": "^18.4.2",
     "prettier": "^3.10.3",
     "sanitize-html": "^2.18.2",
+    "sharp": "^0.35.6",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

@@ -7,6 +7,7 @@ import {
   readLocalRecipes,
   writeRecipes,
   writeMeta,
+  PHOTO_DIR,
 } from "./io";
 import {
   latestCommitShaForPath,
@@ -15,8 +16,11 @@ import {
   listRecipes,
   listImagesFor,
   fetchMarkdown,
+  listImageBlobs,
+  fetchImage,
 } from "./github";
 import { markdownToHtml, withHtmlFromMarkdown } from "./markdown";
+import { buildPhotos } from "./photos";
 // Lazy import to avoid circular dependency issues
 import type { GenerationMeta, GhCompare, GhCompareFile, Recipe } from "./types";
 
@@ -286,9 +290,9 @@ export async function incrementalUpdate(
  * Main orchestration: decide whether to skip or update, then write recipes.json,
  * meta.json, and static HTML.
  */
-export async function run(): Promise<void> {
+export async function run(): Promise<{ offline: boolean }> {
   const { recipesSha, imagesSha, offlineDone } = await getUpstreamShas();
-  if (offlineDone) return;
+  if (offlineDone) return { offline: true };
 
   const localMeta = readLocalMeta();
   const outFileExists = fileExists(OUT_FILE);
@@ -303,7 +307,7 @@ export async function run(): Promise<void> {
     const { writeStatic } = await import("./ssr");
     if (htmlChanged) await writeRecipes(normalizedRecipes);
     await writeStatic(normalizedRecipes);
-    return;
+    return { offline: false };
   }
 
   if (!recipesSha || !imagesSha) {
@@ -348,7 +352,7 @@ export async function run(): Promise<void> {
       console.log(
         `[generate-static-data] Update complete. Wrote ${OUT_FILE} and ${META_FILE}`,
       );
-      return;
+      return { offline: false };
     }
     console.log(
       "[generate-static-data] No relevant changes detected via compare. Skipping.",
@@ -361,7 +365,7 @@ export async function run(): Promise<void> {
       }
       await writeMetaNow(recipesSha, imagesSha, seedRecipes.length);
     }
-    return;
+    return { offline: false };
   } catch (compareError: unknown) {
     console.warn(
       "[generate-static-data] Incremental update failed; rebuilding from the upstream recipe list:",
@@ -388,4 +392,32 @@ export async function run(): Promise<void> {
       });
     }
   }
+  return { offline: false };
+}
+
+/** Add resized photo variants to the generated recipes and static pages. */
+export async function addPhotos(): Promise<void> {
+  const recipes = readLocalRecipes();
+  if (!recipes) throw new Error("[generate-static-data] No recipes.json.");
+  // One commit for the listing and downloads, so they cannot disagree.
+  const ref = await branchHeadSha();
+  if (!ref) throw new Error("[generate-static-data] Unable to resolve head.");
+  const updated = await buildPhotos(
+    recipes,
+    {
+      blobs: await listImageBlobs(ref),
+      download: (repoPath) => fetchImage(ref, repoPath),
+    },
+    PHOTO_DIR,
+  );
+  await writeRecipes(updated);
+  const { writeStatic } = await import("./ssr");
+  await writeStatic(updated);
+}
+
+/** Entry point for `pnpm run generate`. */
+export async function generate(): Promise<void> {
+  const { offline } = await run();
+  // Offline builds reuse the variants recorded in the local recipes.json.
+  if (!offline) await addPhotos();
 }

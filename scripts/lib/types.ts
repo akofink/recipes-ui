@@ -1,8 +1,16 @@
+export interface Photo {
+  key: string;
+  width: number;
+  height: number;
+  widths: number[];
+}
+
 export interface Recipe {
   name: string;
   filename: string;
   imageName: string | null;
   imageNames: string[];
+  photos?: Record<string, Photo>;
   markdown?: string;
   html?: string;
 }
@@ -36,4 +44,9 @@ export interface GhCompare {
 
 export interface GhContentItem {
   name: string;
+}
+
+export interface GhTree {
+  tree?: Array<{ path: string; type: string; sha: string }>;
+  truncated?: boolean;
 }

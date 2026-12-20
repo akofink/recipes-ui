@@ -6,6 +6,7 @@ export const OUT_DIR = path.resolve(__dirname, "..", "..", "src", "generated");
 export const OUT_FILE = path.join(OUT_DIR, "recipes.json");
 export const META_FILE = path.join(OUT_DIR, "meta.json");
 export const STATIC_DIR = path.join(OUT_DIR, "static");
+export const PHOTO_DIR = path.join(OUT_DIR, "images");
 
 export function fileExists(p: string): boolean {
   try {

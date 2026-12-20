@@ -18,6 +18,7 @@ function toRecipeData(recipe: Recipe): RecipeData {
     filename: recipe.filename,
     imageName: recipe.imageName,
     imageNames: recipe.imageNames,
+    photos: recipe.photos,
     markdown: recipe.markdown ?? "",
     html: recipe.html ?? "",
   };

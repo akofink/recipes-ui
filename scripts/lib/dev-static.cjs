@@ -7,6 +7,7 @@ const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webp": "image/webp",
 };
 
 /**
@@ -46,9 +47,13 @@ function serveGeneratedStatic(generatedDir) {
     if (name === "recipes.json") {
       file = findFile(resolve(generatedDir, name));
     } else {
-      // The dev server listens on the network, so stay inside staticDir.
-      const path = resolve(staticDir, name);
-      if (path === staticDir || path.startsWith(staticDir + sep)) {
+      // Photo variants are generated beside static/, not inside it.
+      const root = name.startsWith("images/") ? generatedDir : staticDir;
+      // The dev server listens on the network, so stay inside the served dir.
+      const path = resolve(root, name);
+      const allowed =
+        root === staticDir ? staticDir : resolve(generatedDir, "images");
+      if (path === allowed || path.startsWith(allowed + sep)) {
         file = findFile(path);
       }
     }
