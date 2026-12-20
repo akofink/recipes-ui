@@ -24,11 +24,12 @@ function toRecipeData(recipe: Recipe): RecipeData {
   };
 }
 
-function rewriteLocalLinksToStatic(html: string): string {
-  // Rewrite app-relative links to point to /static/ paths for static hosting
+export function rewriteLocalLinksToStatic(html: string): string {
+  // Rewrite app-relative page links to point to /static/ paths for static
+  // hosting. Only anchors: other elements' hrefs name asset files.
   return html.replace(
-    /href="\/(?!static\/)([^"/][^"#?]*)"/g,
-    'href="/static/$1/"',
+    /(<a\b[^>]*?\s)href="\/(?!static\/)([^"/][^"#?]*)"/g,
+    '$1href="/static/$2/"',
   );
 }
 
