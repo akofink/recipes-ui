@@ -1,4 +1,4 @@
-import { FC, useEffect, useMemo, useState } from "react";
+import { FC, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Alert, Container, Form, Row, Spinner } from "react-bootstrap";
 import RecipeCard from "../components/recipe-card";
@@ -29,6 +29,7 @@ export const Recipes: FC<RecipesProps> = ({
   const [loading, setLoading] = useState(!initialRecipes);
   const [error, setError] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Load recipes on mount. When initialRecipes is provided it is already
   // seeded into state with loading=false, so nothing needs loading here
@@ -166,11 +167,13 @@ export const Recipes: FC<RecipesProps> = ({
   return (
     <Navigation>
       <Container>
-        <Form className="mb-3">
+        <div className="mb-3">
           <Row className="g-2 align-items-end">
             <Form.Group className="col-12 col-md-6 col-lg-5 mx-auto mx-md-0">
               <Form.Control
+                ref={searchInputRef}
                 type="search"
+                aria-label="Search recipes"
                 placeholder="Search recipes..."
                 value={query}
                 onChange={(e) => {
@@ -197,10 +200,35 @@ export const Recipes: FC<RecipesProps> = ({
               </div>
             </Form.Group>
           </Row>
-        </Form>
-        <Row xs={2} sm={3} md={4} lg={5}>
-          {cards}
-        </Row>
+        </div>
+        <div className="text-center">
+          <div role="status">
+            {filtered.length === 0 && (
+              <p className="mb-2">
+                {query.trim()
+                  ? "No recipes match your search."
+                  : "No recipes are available yet."}
+              </p>
+            )}
+          </div>
+          {filtered.length === 0 && query.trim() && (
+            <button
+              type="button"
+              className="btn btn-outline-secondary btn-sm"
+              onClick={() => {
+                updateParams({ q: "", page: 1 });
+                searchInputRef.current?.focus();
+              }}
+            >
+              Clear search
+            </button>
+          )}
+        </div>
+        {cards.length > 0 && (
+          <Row xs={2} sm={3} md={4} lg={5}>
+            {cards}
+          </Row>
+        )}
         {totalPages > 1 && (
           <div className="d-flex flex-wrap justify-content-center gap-2 mt-3 small">
             <button
