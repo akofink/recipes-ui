@@ -22,6 +22,29 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
 const sanitizeRecipeHtml = (html: string): string =>
   sanitizeHtml(html, SANITIZE_OPTIONS);
 
+function normalizeRecipeHeadings(html: string): string {
+  const ancestors: number[] = [];
+  const transformHeading: sanitizeHtml.Transformer = (tagName, attribs) => {
+    const level = Number(tagName.slice(1));
+    while (ancestors.length > 0 && ancestors[ancestors.length - 1] >= level) {
+      ancestors.pop();
+    }
+    ancestors.push(level);
+    return { tagName: `h${Math.min(ancestors.length + 1, 6)}`, attribs };
+  };
+  return sanitizeHtml(html, {
+    ...SANITIZE_OPTIONS,
+    transformTags: {
+      h1: transformHeading,
+      h2: transformHeading,
+      h3: transformHeading,
+      h4: transformHeading,
+      h5: transformHeading,
+      h6: transformHeading,
+    },
+  });
+}
+
 /**
  * Convert a Markdown string into HTML. Uses a dynamic import of `marked`
  * to avoid ESM/CJS interop issues when running under ts-node, then sanitizes
@@ -36,7 +59,7 @@ export async function markdownToHtml(md: string): Promise<string> {
   };
   const parser = mod.marked?.parse ?? mod.parse;
   const html = (parser ? await parser(md) : md) as string;
-  return sanitizeRecipeHtml(html);
+  return normalizeRecipeHeadings(html);
 }
 
 /**
@@ -57,7 +80,7 @@ export async function withHtmlFromMarkdown(
   const list = recipes || [];
   const out: Recipe[] = [];
   for (const r of list) {
-    let html = r.html || "";
+    let html = r.html ? normalizeRecipeHeadings(r.html) : "";
     if (!html && r.markdown) {
       html = await markdownToHtml(r.markdown);
     }

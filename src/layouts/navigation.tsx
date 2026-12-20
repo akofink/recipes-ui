@@ -88,7 +88,7 @@ export const Navigation: FC<NavigationProps> = ({
           </Nav.Link>
         </Navbar.Collapse>
       </Navbar>
-      <div className="app-container-div">{children}</div>
+      <main className="app-container-div">{children}</main>
     </>
   );
 };

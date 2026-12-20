@@ -50,9 +50,10 @@ export const RecipeCard: FC<RecipeCardProps> = ({ name, recipe }) => {
             className={"recipe-card-img"}
             src={imageSrc}
             variant="top"
+            alt=""
           />
           <Card.Body className="recipe-card-body">
-            <Card.Title className="recipe-card-title" as="h6" title={name}>
+            <Card.Title className="recipe-card-title" as="h2" title={name}>
               {name}
             </Card.Title>
           </Card.Body>

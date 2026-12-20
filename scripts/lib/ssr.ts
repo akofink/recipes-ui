@@ -46,8 +46,9 @@ function baseShell(title: string, body: string): string {
     .app-container-div { height: 100%; border-style: double; border-color: cornsilk; border-top-width: .5rem; padding: 1rem 10% 5rem; }
     .recipe-card-img { height: 150px; object-fit: cover; }
     .recipe-card { overflow: hidden; margin: .5rem 0; }
+    .recipe-card:has(a:focus-visible) { outline: 2px solid currentColor; }
     .recipe-card-body { height: 50px; }
-    .recipe-card-title { display: block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+    .recipe-card-title { display: block; width: 100%; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
   </style>
 </head>
 <body>

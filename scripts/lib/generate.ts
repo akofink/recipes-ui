@@ -65,7 +65,13 @@ export async function getUpstreamShas(): Promise<{
     const local = readLocalRecipes();
     if (fileExists(OUT_FILE) && Array.isArray(local) && local.length) {
       const { writeStatic } = await import("./ssr");
-      await writeStatic(await withHtmlFromMarkdown(local));
+      const normalized = await withHtmlFromMarkdown(local);
+      if (
+        normalized.some((recipe, index) => recipe.html !== local[index].html)
+      ) {
+        await writeRecipes(normalized);
+      }
+      await writeStatic(normalized);
       console.log(
         "[generate-static-data] Wrote static pages from local recipes.json and exiting.",
       );
@@ -287,11 +293,16 @@ export async function run(): Promise<void> {
   const localMeta = readLocalMeta();
   const outFileExists = fileExists(OUT_FILE);
   const localRecipes = readLocalRecipes();
+  const normalizedRecipes = await withHtmlFromMarkdown(localRecipes);
+  const htmlChanged = normalizedRecipes.some(
+    (recipe, index) => recipe.html !== localRecipes?.[index].html,
+  );
 
   if (outFileExists && isUpToDate(localMeta, recipesSha, imagesSha)) {
     console.log("[generate-static-data] Up to date. Skipping generation.");
     const { writeStatic } = await import("./ssr");
-    await writeStatic(await withHtmlFromMarkdown(localRecipes || []));
+    if (htmlChanged) await writeRecipes(normalizedRecipes);
+    await writeStatic(normalizedRecipes);
     return;
   }
 
@@ -313,7 +324,7 @@ export async function run(): Promise<void> {
   const baseImagesSha = useLocalBase
     ? (localMeta.source?.imagesSha as string)
     : INITIAL_BASE_SHA;
-  const seedRecipes = Array.isArray(localRecipes) ? localRecipes : [];
+  const seedRecipes = normalizedRecipes;
 
   console.log("[generate-static-data] Attempting update using compare API...");
   if (!useLocalBase) {
@@ -343,6 +354,11 @@ export async function run(): Promise<void> {
       "[generate-static-data] No relevant changes detected via compare. Skipping.",
     );
     if (outFileExists) {
+      if (htmlChanged) {
+        const { writeStatic } = await import("./ssr");
+        await writeRecipes(seedRecipes);
+        await writeStatic(seedRecipes);
+      }
       await writeMetaNow(recipesSha, imagesSha, seedRecipes.length);
     }
     return;

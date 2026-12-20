@@ -25,8 +25,8 @@ jest.mock("../scripts/lib/io", () => ({
 }));
 jest.mock("../scripts/lib/ssr", () => ({ writeStatic: jest.fn() }));
 jest.mock("../scripts/lib/markdown", () => ({
+  ...jest.requireActual("../scripts/lib/markdown"),
   markdownToHtml: jest.fn(async (markdown: string) => `<h1>${markdown}</h1>`),
-  withHtmlFromMarkdown: jest.fn(),
 }));
 
 const mockedCompareCommits = jest.mocked(compareCommits);
