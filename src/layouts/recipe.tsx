@@ -27,9 +27,10 @@ const PHOTO_BUTTON_STYLE = {
 
 type RecipeProps = {
   initialRecipe?: RecipeData | null;
+  staticPage?: boolean;
 };
 
-export const Recipe = ({ initialRecipe }: RecipeProps) => {
+export const Recipe = ({ initialRecipe, staticPage = false }: RecipeProps) => {
   const { fileBasename } = useParams();
   const name = fileBasename?.replace(/\/$/, "");
   const filename = `${name}.md`;
@@ -124,27 +125,37 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
       {imageNames.length > 0 && (
         <div style={{ marginBottom: "1rem" }}>
           <Row xs={1} sm={2} md={3} lg={4} className="g-3">
-            {imageNames.map((img) => (
-              <Col key={img}>
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  style={{ ...PHOTO_BUTTON_STYLE, borderRadius: 6 }}
-                  onClick={() => handleOpen(img)}
-                >
-                  <img
-                    src={`${RECIPESMD_RAW}/images/${name}/${img}`}
-                    alt={`${name} ${img}`}
-                    style={{
-                      width: "100%",
-                      height: 200,
-                      objectFit: "cover",
-                      borderRadius: 6,
-                    }}
-                  />
-                </button>
-              </Col>
-            ))}
+            {imageNames.map((img) => {
+              const src = `${RECIPESMD_RAW}/images/${name}/${img}`;
+              const photo = (
+                <img
+                  src={src}
+                  alt={`${name} ${img}`}
+                  style={{
+                    width: "100%",
+                    height: 200,
+                    objectFit: "cover",
+                    borderRadius: 6,
+                  }}
+                />
+              );
+              return (
+                <Col key={img}>
+                  {staticPage ? (
+                    <a href={src}>{photo}</a>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      style={{ ...PHOTO_BUTTON_STYLE, borderRadius: 6 }}
+                      onClick={() => handleOpen(img)}
+                    >
+                      {photo}
+                    </button>
+                  )}
+                </Col>
+              );
+            })}
           </Row>
         </div>
       )}

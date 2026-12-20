@@ -25,7 +25,10 @@ const recipes = Array.from({ length: 21 }, (_, index) => ({
 }));
 
 beforeEach(() => {
-  Object.assign(globalThis, runInThisContext("({ Request, AbortController })"));
+  Object.assign(
+    globalThis,
+    runInThisContext("({ Request, Response, AbortController })"),
+  );
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -49,6 +52,15 @@ test.each(["/", "/Butternut%20Squash%20and%20Apple%20Soup"])(
     expect(await screen.findByText(recipes[0].name)).toBeInTheDocument();
   },
 );
+
+test("a missing recipe still returns the not-found page", async () => {
+  jest.mocked(findRecipe).mockResolvedValue(null);
+  const router = createMemoryRouter(routes, { initialEntries: ["/Missing"] });
+  await act(async () => {
+    render(<RouterProvider router={router} />);
+  });
+  expect(await screen.findByRole("heading", { name: /404/ })).toBeVisible();
+});
 
 const renderList = () =>
   render(

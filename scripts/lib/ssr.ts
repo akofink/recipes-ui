@@ -47,8 +47,7 @@ function baseShell(title: string, body: string): string {
     .recipe-card-img { height: 150px; object-fit: cover; }
     .recipe-card { overflow: hidden; margin: .5rem 0; }
     .recipe-card:has(a:focus-visible) { outline: 2px solid currentColor; }
-    .recipe-card-body { height: 50px; }
-    .recipe-card-title { display: block; width: 100%; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+    .recipe-card-title { font-size: 1rem; overflow-wrap: anywhere; margin: 0; }
   </style>
 </head>
 <body>
@@ -86,6 +85,7 @@ export async function writeStatic(recipes: Recipe[]): Promise<void> {
         element: React.createElement(RecipesLayout, {
           initialRecipes: recipes.map(toRecipeData),
           initialPageSize: recipes.length,
+          staticPage: true,
         }),
       }),
     ),
@@ -108,6 +108,7 @@ export async function writeStatic(recipes: Recipe[]): Promise<void> {
           path: "/:fileBasename",
           element: React.createElement(RecipeView, {
             initialRecipe: toRecipeData(r),
+            staticPage: true,
           }),
         }),
       ),

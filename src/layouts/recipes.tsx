@@ -10,6 +10,7 @@ import { DEFAULT_PAGE_SIZE } from "../constants";
 type RecipesProps = {
   initialRecipes?: RecipeData[];
   initialPageSize?: number;
+  staticPage?: boolean;
 };
 
 const parsePositiveInt = (value: string | null): number | null => {
@@ -24,10 +25,12 @@ const clamp = (value: number, min: number, max: number): number =>
 export const Recipes: FC<RecipesProps> = ({
   initialRecipes,
   initialPageSize,
+  staticPage = false,
 }) => {
   const [recipes, setRecipes] = useState<RecipeData[]>(initialRecipes ?? []);
   const [loading, setLoading] = useState(!initialRecipes);
   const [error, setError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const pagerRef = useRef<HTMLElement>(null);
@@ -58,7 +61,7 @@ export const Recipes: FC<RecipesProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [initialRecipes]);
+  }, [initialRecipes, loadAttempt]);
 
   const query = searchParams.get("q") || "";
   const defaultPageSize = initialPageSize ?? DEFAULT_PAGE_SIZE;
@@ -169,6 +172,12 @@ export const Recipes: FC<RecipesProps> = ({
           <Alert variant="danger" className="my-3">
             <Alert.Heading>Oops! Something went wrong</Alert.Heading>
             <p>{error}</p>
+            <button
+              type="button"
+              onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+            >
+              Retry
+            </button>
           </Alert>
         </Container>
       </Navigation>
@@ -179,45 +188,49 @@ export const Recipes: FC<RecipesProps> = ({
     <Navigation>
       <Container>
         <h1>Recipes</h1>
-        <div className="mb-3">
-          <Row className="g-2 align-items-end">
-            <Form.Group className="col-12 col-md-6 col-lg-5 mx-auto mx-md-0">
-              <Form.Control
-                ref={searchInputRef}
-                type="search"
-                aria-label="Search recipes"
-                placeholder="Search recipes..."
-                value={query}
-                onChange={(e) => {
-                  const v = e.currentTarget.value;
-                  updateParams({ q: v, page: 1 });
-                }}
-              />
-            </Form.Group>
-            <Form.Group className="col-12 col-md-4 text-md-end">
-              <div
-                role="group"
-                aria-label="Recipes per page"
-                className="d-inline-flex gap-2 flex-wrap align-items-center"
-              >
-                {pageSizes.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    aria-pressed={pageSize === size}
-                    className={`btn btn-link btn-sm p-0 text-decoration-none ${
-                      pageSize === size ? "text-body fw-semibold" : "text-muted"
-                    }`}
-                    onClick={() => updateParams({ size, page: 1 })}
-                  >
-                    {size}
-                  </button>
-                ))}
-                <span className="small text-muted">per page</span>
-              </div>
-            </Form.Group>
-          </Row>
-        </div>
+        {!staticPage && (
+          <div className="mb-3">
+            <Row className="g-2 align-items-end">
+              <Form.Group className="col-12 col-md-6 col-lg-5 mx-auto mx-md-0">
+                <Form.Control
+                  ref={searchInputRef}
+                  type="search"
+                  aria-label="Search recipes"
+                  placeholder="Search recipes..."
+                  value={query}
+                  onChange={(e) => {
+                    const v = e.currentTarget.value;
+                    updateParams({ q: v, page: 1 });
+                  }}
+                />
+              </Form.Group>
+              <Form.Group className="col-12 col-md-4 text-md-end">
+                <div
+                  role="group"
+                  aria-label="Recipes per page"
+                  className="recipe-list-controls d-inline-flex gap-2 flex-wrap align-items-center"
+                >
+                  {pageSizes.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      aria-pressed={pageSize === size}
+                      className={`btn btn-link btn-sm p-0 text-decoration-none ${
+                        pageSize === size
+                          ? "text-body fw-semibold"
+                          : "text-muted"
+                      }`}
+                      onClick={() => updateParams({ size, page: 1 })}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                  <span className="small text-muted">per page</span>
+                </div>
+              </Form.Group>
+            </Row>
+          </div>
+        )}
         <div className="text-center">
           <div role="status">
             {filtered.length === 0 && (
@@ -246,11 +259,11 @@ export const Recipes: FC<RecipesProps> = ({
             {cards}
           </Row>
         )}
-        {totalPages > 1 && (
+        {!staticPage && totalPages > 1 && (
           <nav
             ref={pagerRef}
             aria-label="Recipe pages"
-            className="d-flex flex-wrap justify-content-center gap-2 mt-3 small"
+            className="recipe-list-controls d-flex flex-wrap justify-content-center gap-2 mt-3 small"
           >
             <button
               type="button"

@@ -73,7 +73,7 @@ test("static pages do not render controls that require JavaScript", async () => 
   expect(index).not.toContain('type="search"');
   expect(index).not.toContain("<button");
   expect(detail).not.toContain("<button");
-  expect(detail).toMatch(/<a [^>]+href="[^"]+\/bowl\.jpg"/);
+  expect(detail).toMatch(/<a\b[^>]*\shref="[^"]+\/bowl\.jpg"/);
 });
 
 test("keeps existing output when rendering fails", async () => {
