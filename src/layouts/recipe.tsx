@@ -8,7 +8,7 @@ import {
 } from "react-router";
 import Navigation from "./navigation";
 import { Row, Col, Modal, Spinner, Alert } from "react-bootstrap";
-import { RECIPESMD_RAW } from "../constants";
+import { originalUrl, thumbnail } from "../photos";
 import { findRecipe } from "../services/recipes";
 import { RecipeData } from "../types";
 
@@ -126,10 +126,15 @@ export const Recipe = ({ initialRecipe, staticPage = false }: RecipeProps) => {
         <div style={{ marginBottom: "1rem" }}>
           <Row xs={1} sm={2} md={3} lg={4} className="g-3">
             {imageNames.map((img) => {
-              const src = `${RECIPESMD_RAW}/images/${name}/${img}`;
+              const src = originalUrl(name ?? "", img);
               const photo = (
                 <img
-                  src={src}
+                  {...thumbnail(
+                    name ?? "",
+                    img,
+                    recipe.photos?.[img],
+                    "(min-width: 992px) 25vw, (min-width: 768px) 33vw, (min-width: 576px) 50vw, 100vw",
+                  )}
                   alt={`${name} ${img}`}
                   style={{
                     width: "100%",
@@ -186,7 +191,9 @@ export const Recipe = ({ initialRecipe, staticPage = false }: RecipeProps) => {
               onClick={handleClose}
             >
               <img
-                src={`${RECIPESMD_RAW}/images/${name}/${activeImage}`}
+                src={originalUrl(name ?? "", activeImage)}
+                width={recipe.photos?.[activeImage]?.width}
+                height={recipe.photos?.[activeImage]?.height}
                 alt={`${name} ${activeImage}`}
                 style={{ width: "100%", height: "auto", display: "block" }}
               />

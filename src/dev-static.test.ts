@@ -25,6 +25,7 @@ beforeAll(async () => {
   write("recipes.json", "[]");
   write("meta.json", "{}");
   write("static/index.html", "<p>list</p>");
+  write("images/abc-v1-320.webp", "webp");
   write("static/bootstrap.min.css", "body{}");
   write("static/Banana Bread/index.html", "<p>bread</p>");
 
@@ -75,4 +76,11 @@ test.each([
   "/static/..%2Fmeta.json",
 ])("leaves %s to the app", async (url) => {
   expect((await get(url)).body).toBe("app");
+});
+
+test("serves the photo variants from beside static/", async () => {
+  await expect(get("/static/images/abc-v1-320.webp")).resolves.toMatchObject({
+    status: 200,
+    type: "image/webp",
+  });
 });

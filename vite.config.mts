@@ -37,6 +37,10 @@ function copyGeneratedFiles() {
         resolve(generated, "recipes.json"),
         resolve(output, "static/recipes.json"),
       );
+      cpSync(resolve(generated, "images"), resolve(output, "static/images"), {
+        recursive: true,
+        filter: (source) => !source.endsWith(".json"),
+      });
     },
   };
 }

@@ -45,7 +45,7 @@ A React + TypeScript single-page app built with Vite and deployed to GitHub Page
 
 - `pnpm run start` – Run the Vite dev server with HMR
 - `pnpm run watch` – Rebuild on file changes (without dev server)
-- `pnpm run generate` – Generate static data from recipes-md repository (creates `src/generated/recipes.json` and `src/generated/meta.json`)
+- `pnpm run generate` – Generate static data from recipes-md repository (creates `src/generated/recipes.json`, `src/generated/meta.json` and resized WebP photo variants in `src/generated/images/`)
 - `pnpm run build` – Create a production build in `dist/` (automatically runs generation first)
 - `pnpm run clean` – Remove generated files and build output (`src/generated/` and `dist/`)
 - `pnpm run check` – Run typecheck, lint, and format check (used in CI)
