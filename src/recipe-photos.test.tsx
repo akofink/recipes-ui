@@ -33,7 +33,7 @@ test("a photo not listed for the recipe is ignored", () => {
 
 test("a listed photo can be opened by a direct link", () => {
   renderRecipe("/Soup?img=bowl.jpg");
-  expect(screen.getByRole("dialog")).toBeVisible();
+  expect(screen.getByRole("dialog", { name: "Soup photo" })).toBeVisible();
 });
 
 const dialogGone = () =>
