@@ -49,7 +49,7 @@ test.each(["recipe", "page"])(
     scrollTo.mockClear();
     if (target === "recipe") {
       await userEvent.click(screen.getByRole("link", { name: "Soup" }));
-      await screen.findByRole("heading", { name: "Soup" });
+      await screen.findByRole("heading", { name: "Soup", level: 1 });
     } else {
       await userEvent.click(screen.getByRole("button", { name: "Next" }));
       expect(
