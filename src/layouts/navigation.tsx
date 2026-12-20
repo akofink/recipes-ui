@@ -32,8 +32,17 @@ Total time: 30 minutes
 
 export const ADD_RECIPE_URL = `https://github.com/akofink/recipes-md/new/main/recipes?filename=new_recipe.md&value=${encodeURIComponent(NEW_RECIPE_TEMPLATE)}`;
 
-export const Navigation: FC<PropsWithChildren> = ({ children }) => {
+type NavigationProps = PropsWithChildren<{ title?: string }>;
+
+export const Navigation: FC<NavigationProps> = ({
+  children,
+  title = "Recipes",
+}) => {
   const location = useLocation();
+  // Declared before the page_view effect so that it logs this page's title.
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
   useEffect(() => {
     const GA_ID = "G-0WWZ7MSYKW";
     const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(

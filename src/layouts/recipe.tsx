@@ -18,6 +18,8 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
   const { fileBasename } = useParams();
   const name = fileBasename?.replace(/\/$/, "");
   const filename = `${name}.md`;
+  // Matches the title of the pre-rendered no-JS page (scripts/lib/ssr.ts).
+  const title = `${name} – Recipes`;
   const [recipe, setRecipe] = useState<RecipeData | null>(
     initialRecipe ?? null,
   );
@@ -70,7 +72,7 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
 
   if (loading) {
     return (
-      <Navigation>
+      <Navigation title={title}>
         <div className="text-center py-5">
           <Spinner animation="border" role="status">
             <span className="visually-hidden">Loading recipe...</span>
@@ -93,7 +95,7 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
   }
 
   return (
-    <Navigation>
+    <Navigation title={title}>
       <h1>{name}</h1>
       {imageNames.length > 0 && (
         <div style={{ marginBottom: "1rem" }}>
