@@ -205,12 +205,7 @@ export async function applyRecipeFileChanges(
       map.delete(previous);
     }
     const markdown = await fetchMarkdown(filename);
-    let images: string[] = [];
-    try {
-      images = await listImagesFor(name);
-    } catch {
-      // ignore image listing errors for incremental update
-    }
+    const images = await listImagesFor(name);
     map.set(filename, {
       name,
       filename,
@@ -239,14 +234,9 @@ export async function refreshImpactedImages(
     const filename = `${rname}.md`;
     const existing = map.get(filename);
     if (!existing) continue;
-    try {
-      const images = await listImagesFor(rname);
-      existing.imageNames = images;
-      existing.imageName = images[0] || null;
-      map.set(filename, existing);
-    } catch {
-      // ignore image listing errors for incremental update
-    }
+    const images = await listImagesFor(rname);
+    existing.imageNames = images;
+    existing.imageName = images[0] || null;
   }
 }
 
