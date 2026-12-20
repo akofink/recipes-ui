@@ -10,6 +10,16 @@ import { RecipeData } from "../types";
 export const EDIT_BASE_URL =
   "https://github.com/akofink/recipes-md/edit/main/recipes";
 
+// A photo wrapped in a button: keyboard operable without button chrome.
+const PHOTO_BUTTON_STYLE = {
+  display: "block",
+  width: "100%",
+  padding: 0,
+  border: 0,
+  background: "none",
+  cursor: "pointer",
+} as const;
+
 type RecipeProps = {
   initialRecipe?: RecipeData | null;
 };
@@ -102,18 +112,23 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
           <Row xs={1} sm={2} md={3} lg={4} className="g-3">
             {imageNames.map((img) => (
               <Col key={img}>
-                <img
-                  src={`${RECIPESMD_RAW}/images/${name}/${img}`}
-                  alt={`${name} ${img}`}
-                  style={{
-                    width: "100%",
-                    height: 200,
-                    objectFit: "cover",
-                    borderRadius: 6,
-                    cursor: "pointer",
-                  }}
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  style={{ ...PHOTO_BUTTON_STYLE, borderRadius: 6 }}
                   onClick={() => handleOpen(img)}
-                />
+                >
+                  <img
+                    src={`${RECIPESMD_RAW}/images/${name}/${img}`}
+                    alt={`${name} ${img}`}
+                    style={{
+                      width: "100%",
+                      height: 200,
+                      objectFit: "cover",
+                      borderRadius: 6,
+                    }}
+                  />
+                </button>
               </Col>
             ))}
           </Row>
@@ -133,12 +148,18 @@ export const Recipe = ({ initialRecipe }: RecipeProps) => {
       <Modal show={!!activeImage} onHide={handleClose} centered size="lg">
         <Modal.Body style={{ padding: 0, background: "#000" }}>
           {activeImage && (
-            <img
-              src={`${RECIPESMD_RAW}/images/${name}/${activeImage}`}
-              alt={`${name} ${activeImage}`}
-              style={{ width: "100%", height: "auto", display: "block" }}
+            <button
+              type="button"
+              aria-label={`Close photo ${name} ${activeImage}`}
+              style={PHOTO_BUTTON_STYLE}
               onClick={handleClose}
-            />
+            >
+              <img
+                src={`${RECIPESMD_RAW}/images/${name}/${activeImage}`}
+                alt={`${name} ${activeImage}`}
+                style={{ width: "100%", height: "auto", display: "block" }}
+              />
+            </button>
           )}
         </Modal.Body>
       </Modal>
